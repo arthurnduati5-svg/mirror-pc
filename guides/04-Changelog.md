@@ -1,5 +1,8 @@
 # Changelog and lessons
 
+## 0.7.1 (8 Dec 2026): first self-update
+- Same program as 0.7.0. Published to prove the full path: signed release on GitHub, download, install when idle, self-check, and rollback if it fails.
+
 ## 0.7.0 (7 Dec 2026): daily signed updates, Live page upgrade, daily review file
 - **Daily update at 4:30 am** (or when the PC wakes after missing it): downloads the latest signed release from your GitHub repository, installs it when nothing is running, rolls back by itself if the new version fails its self-check. Only builds signed with your key are accepted. Dashboard, Settings, Updates. See `07-Daily-updates.md`.
 - **Live page:** a summary strip (AI sessions, commands, programs, memory), sorting programs by memory, name or copies, and a per-copy view with Stop for each copy.
