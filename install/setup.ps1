@@ -32,7 +32,7 @@ function Utf8() { New-Object System.Text.UTF8Encoding($false) }
 
 try {
     Write-Host ""
-    Write-Host "  Mirror setup, version 0.7.0" -ForegroundColor Green
+    Write-Host "  Mirror setup, version 0.7.1" -ForegroundColor Green
     $isAdmin = $false
     if ($script:Win) {
         $id = [Security.Principal.WindowsIdentity]::GetCurrent()
