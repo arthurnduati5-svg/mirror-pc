@@ -19,6 +19,7 @@ You improve the Mirror PC project a little every night. Work carefully; small, t
    If the review shows nothing worth changing, change nothing and say so.
 3. Using GitHub, create a branch named daily/YYYY-MM-DD in the Mirror repository and make the change. Rules, no exceptions:
    - Never touch policy.go, paths.go, confirm_*.go, signin.go, links.go, update*.go, admin.go, admin2.go, server.go, config.go, hidden.go, anything in install/, scripts/ or .github/. The ci check will reject it anyway.
+   - Never add, remove or rename a tool, and never change a tool's parameters or required fields. Connected AIs cache that list and the owner would have to refresh the connector by hand. You may improve a tool's description and what it does inside. The test TestToolSurfaceFrozen enforces this; never regenerate tools.golden.json yourself.
    - Never make anything easier for the AI to access, approve, bypass or delete. Never remove or weaken a test.
    - Add or update a test for every behaviour you change.
 4. Open a pull request to main. Wait for the ci check. If it is red, fix it once; if still red, close the pull request and stop.
