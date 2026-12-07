@@ -1,0 +1,472 @@
+[
+  {
+    "name": "delete_path",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "description": "File or folder",
+          "type": "string"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "edit_file",
+    "inputSchema": {
+      "properties": {
+        "new": {
+          "description": "Replacement text",
+          "type": "string"
+        },
+        "old": {
+          "description": "Exact text to replace",
+          "type": "string"
+        },
+        "path": {
+          "description": "File path",
+          "type": "string"
+        },
+        "replace_all": {
+          "description": "Replace every match",
+          "type": "boolean"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "path",
+        "old",
+        "new"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "end_task",
+    "inputSchema": {
+      "properties": {
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "list_dir",
+    "inputSchema": {
+      "properties": {
+        "max_entries": {
+          "description": "Default 300",
+          "type": "integer"
+        },
+        "path": {
+          "description": "Folder (default: first task folder)",
+          "type": "string"
+        },
+        "recursive": {
+          "description": "Include subfolders (max depth 3)",
+          "type": "boolean"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "list_processes",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "description": "Only programs whose name contains this",
+          "type": "string"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        },
+        "top": {
+          "description": "How many to show (default 60, max 300)",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "make_dir",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "description": "Folder path",
+          "type": "string"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "read_file",
+    "inputSchema": {
+      "properties": {
+        "max_bytes": {
+          "description": "Default 60000",
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Byte offset",
+          "type": "integer"
+        },
+        "path": {
+          "description": "File path",
+          "type": "string"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "run_powershell",
+    "inputSchema": {
+      "properties": {
+        "command": {
+          "description": "PowerShell command or script text",
+          "type": "string"
+        },
+        "cwd": {
+          "description": "Working folder (default: first task folder)",
+          "type": "string"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "description": "Total allowed run time, default 600",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "task_id",
+        "command"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "run_readonly_command",
+    "inputSchema": {
+      "properties": {
+        "command": {
+          "description": "Read-only PowerShell command",
+          "type": "string"
+        },
+        "cwd": {
+          "description": "Working folder (default: first task folder)",
+          "type": "string"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "description": "Total allowed run time, default 600",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "task_id",
+        "command"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "run_result",
+    "inputSchema": {
+      "properties": {
+        "job_id": {
+          "description": "job_id from run_powershell",
+          "type": "string"
+        },
+        "kill": {
+          "description": "Stop the command",
+          "type": "boolean"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        },
+        "wait_seconds": {
+          "description": "Up to 40",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "task_id",
+        "job_id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "search_files",
+    "inputSchema": {
+      "properties": {
+        "contains": {
+          "description": "Case-insensitive text to find",
+          "type": "string"
+        },
+        "max_results": {
+          "description": "Default 100",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Glob such as *.py",
+          "type": "string"
+        },
+        "path": {
+          "description": "Folder to search (default: first task folder)",
+          "type": "string"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "start_program",
+    "inputSchema": {
+      "properties": {
+        "args": {
+          "description": "Arguments (optional)",
+          "type": "string"
+        },
+        "program": {
+          "description": "e.g. notepad, C:\\Tools\\app.exe, https://example.com",
+          "type": "string"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "program"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "start_readonly_task",
+    "inputSchema": {
+      "properties": {
+        "goal": {
+          "description": "One sentence about what you are looking for",
+          "type": "string"
+        },
+        "minutes": {
+          "description": "How long you need (default 60, max 240)",
+          "type": "integer"
+        },
+        "paths": {
+          "description": "Absolute folders or files to look at",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "goal",
+        "paths"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "start_task",
+    "inputSchema": {
+      "properties": {
+        "goal": {
+          "description": "One sentence the owner reads when approving",
+          "type": "string"
+        },
+        "minutes": {
+          "description": "How long you need (default 60, max 240)",
+          "type": "integer"
+        },
+        "paths": {
+          "description": "Absolute folders or files you need, e.g. C:\\Projects\\App",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "write": {
+          "description": "true only if you must create, edit, delete or run commands that change things",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "goal",
+        "paths"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "stop_process",
+    "inputSchema": {
+      "properties": {
+        "force": {
+          "description": "End it immediately, unsaved work is lost",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Its name, to be sure it is the right one",
+          "type": "string"
+        },
+        "pid": {
+          "description": "Program number from list_processes",
+          "type": "integer"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "pid"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "system_info",
+    "inputSchema": {
+      "properties": {
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "task_status",
+    "inputSchema": {
+      "properties": {
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        },
+        "wait_seconds": {
+          "description": "Seconds to wait for a change (0-45)",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "undo_task",
+    "inputSchema": {
+      "properties": {
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "write_file",
+    "inputSchema": {
+      "properties": {
+        "content": {
+          "description": "Full file content",
+          "type": "string"
+        },
+        "create_dirs": {
+          "description": "Create missing folders (default true)",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "File path",
+          "type": "string"
+        },
+        "task_id": {
+          "description": "The task_id returned by start_task",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "path",
+        "content"
+      ],
+      "type": "object"
+    }
+  }
+]
