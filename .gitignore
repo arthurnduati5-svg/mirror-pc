@@ -1,0 +1,5 @@
+dist/
+mirror
+mirror.exe
+*.test
+*.key
