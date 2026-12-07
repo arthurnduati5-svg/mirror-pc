@@ -308,7 +308,7 @@ func TestTickSchedule(t *testing.T) {
 
 func TestApplyScriptShape(t *testing.T) {
 	s := applyScript(applyParams{Zip: `C:\P D\it's\b.zip`, SHA: "abc", Version: "9.9.9", App: `C:\Program Files\Mirror`, Data: `C:\ProgramData\Mirror`, Home: `C:\Users\O'Neil`, User: "O'Neil"})
-	for _, want := range []string{"'C:\\P D\\it''s\\b.zip'", "'O''Neil'", "Healthy $ver", "Copy-Item -Destination $app", "Start-ScheduledTask -TaskName 'MirrorGuardian'", "rolled_back", "MirrorInstallOK", "$want"} {
+	for _, want := range []string{"'C:\\P D\\it''s\\b.zip'", "'O''Neil'", "Healthy $ver", "Copy-Item $f.FullName -Destination $app", "Disable-ScheduledTask", "Enable-ScheduledTask", "Start-ScheduledTask -TaskName 'MirrorGuardian'", "rolled_back", "MirrorInstallOK", "$want"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("script is missing %q", want)
 		}

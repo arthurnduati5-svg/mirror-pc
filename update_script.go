@@ -59,10 +59,20 @@ try {
 } catch {
     $msg = $_.Exception.Message
     try {
-        foreach ($t in 'MirrorGuardian', 'MirrorWorker') { Stop-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue }
-        Get-Process -Name 'mirrord*', 'mirror*' -ErrorAction SilentlyContinue | Stop-Process -Force
-        Start-Sleep -Seconds 2
-        if (Test-Path $prev) { Get-ChildItem $prev -File | Copy-Item -Destination $app -Force }
+        # The 2-minute watchdog would restart Mirror between stopping it and copying, so switch the tasks off first.
+        foreach ($t in 'MirrorGuardian', 'MirrorWorker') { Disable-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue | Out-Null; Stop-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue }
+        if (Test-Path $prev) {
+            $left = @(Get-ChildItem $prev -File)
+            for ($try = 0; $try -lt 10 -and $left.Count -gt 0; $try++) {
+                Get-Process -Name 'mirrord*', 'mirror*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                Start-Sleep -Seconds 2
+                $still = @()
+                foreach ($f in $left) { try { Copy-Item $f.FullName -Destination $app -Force -ErrorAction Stop } catch { $still += $f } }
+                $left = $still
+            }
+            if ($left.Count -gt 0) { throw ('could not copy ' + $left[0].Name) }
+        }
+        foreach ($t in 'MirrorGuardian', 'MirrorWorker') { Enable-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue | Out-Null }
         Start-ScheduledTask -TaskName 'MirrorGuardian'
         for ($i = 0; $i -lt 40; $i++) { if (Healthy $null) { break }; Start-Sleep -Seconds 3 }
     } catch { $msg = $msg + ' (and putting the old version back also failed: ' + $_.Exception.Message + ')' }

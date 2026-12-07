@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-const version = "0.7.1"
+const version = "0.7.2"
 
 const usageText = `Mirror ` + version + ` - let web AIs work on your real PC, safely.
 
