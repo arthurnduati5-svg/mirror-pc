@@ -1,0 +1,38 @@
+# Builds, tests, signs and publishes Mirror when a version tag is pushed (for example v0.7.1).
+# One-time setup: add a repository secret MIRROR_UPDATE_KEY containing the contents of your private update key file
+# (made with: python3 scripts/release.py --gen update.key). The PC only installs builds signed with the matching public key.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.22' }
+      - run: pip install cryptography
+      - name: Tag must match the version in main.go
+        run: |
+          v=$(grep -oP 'const version = "\K[^"]+' main.go)
+          test "v$v" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} does not match main.go version v$v"; exit 1; }
+      - run: go vet ./... && GOOS=windows go vet ./...
+      - run: go test -race -count=1 ./...
+      - run: python3 scripts/pack.py
+      - name: Sign
+        env:
+          KEY: ${{ secrets.MIRROR_UPDATE_KEY }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/update.key"
+          python3 scripts/release.py "$RUNNER_TEMP/update.key" dist/mirror-bundle.zip
+          rm -f "$RUNNER_TEMP/update.key"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp dist/install-mirror.ps1 "install-mirror-${GITHUB_REF_NAME}.txt"
+          gh release create "$GITHUB_REF_NAME" dist/mirror-bundle.zip dist/mirror-bundle.zip.sig "install-mirror-${GITHUB_REF_NAME}.txt" \
+            --title "Mirror ${GITHUB_REF_NAME}" --notes "Signed build. Your PC installs it by itself after the daily check."
