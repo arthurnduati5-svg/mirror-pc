@@ -1,5 +1,9 @@
 # Changelog and lessons
 
+## 0.7.2 (8 Dec 2026): first real update, two fixes
+- **Lesson from the first update (0.7.0 to 0.7.1):** the installer ran as the SYSTEM account, where the machine name Windows reports is `WORKGROUP`, so it tried to register the start-up tasks for `WORKGROUP\HP`, which does not exist, and stopped. The installer now tries the sign-in domain, then this PC's name, then the bare user name, and keeps the first one Windows can resolve.
+- **Rollback fixed:** the 2-minute watchdog restarted Mirror while the old files were being copied back, so the copy failed. Rollback now switches the Mirror tasks off first, copies with retries, then switches them on.
+
 ## 0.7.1 (8 Dec 2026): first self-update
 - Same program as 0.7.0. Published to prove the full path: signed release on GitHub, download, install when idle, self-check, and rollback if it fails.
 
