@@ -32,7 +32,7 @@ function Utf8() { New-Object System.Text.UTF8Encoding($false) }
 
 try {
     Write-Host ""
-    Write-Host "  Mirror setup, version 0.7.1" -ForegroundColor Green
+    Write-Host "  Mirror setup, version 0.7.2" -ForegroundColor Green
     $isAdmin = $false
     if ($script:Win) {
         $id = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -42,8 +42,14 @@ try {
     if (-not $OrigProfile) { $OrigProfile = $env:USERPROFILE }
     if (-not $OrigUser) { $OrigUser = $env:USERNAME }
     if (-not $OrigDesktop) { $OrigDesktop = Join-Path $OrigProfile 'Desktop' }
+    # The account name the start-up tasks run as. Windows must be able to resolve it: when an update runs as SYSTEM,
+    # USERDOMAIN is WORKGROUP (not this PC), so try each candidate and keep the first one that resolves.
     $who = $OrigUser
-    if ($env:USERDOMAIN -and $script:Win) { $who = "$($env:USERDOMAIN)\$OrigUser" }
+    if ($script:Win) {
+        foreach ($cand in @(("$($env:USERDOMAIN)\$OrigUser"), ("$($env:COMPUTERNAME)\$OrigUser"), $OrigUser)) {
+            try { $null = (New-Object System.Security.Principal.NTAccount($cand)).Translate([System.Security.Principal.SecurityIdentifier]); $who = $cand; break } catch { }
+        }
+    }
 
     if ($script:Test) {
         $app = Join-Path $TestRoot 'ProgramFiles'; $data = Join-Path $TestRoot 'ProgramData'
