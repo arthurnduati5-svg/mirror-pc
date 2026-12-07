@@ -1,0 +1,30 @@
+$ErrorActionPreference='Stop'
+$b64='@@B64@@'
+$want='@@HASH@@'
+$bytes=[Convert]::FromBase64String($b64)
+$sha=[Security.Cryptography.SHA256]::Create()
+function HexOf($d){([BitConverter]::ToString($sha.ComputeHash($d)) -replace '-','').ToLower()}
+if((HexOf $bytes) -ne $want){throw 'The pasted text was cut off or changed. Copy it again and paste it again.'}
+Add-Type -AssemblyName System.IO.Compression
+function ZipText($d,$n){$m=New-Object IO.MemoryStream(,$d);$z=New-Object IO.Compression.ZipArchive($m);$r=New-Object IO.StreamReader($z.GetEntry($n).Open(),[Text.Encoding]::UTF8);$t=$r.ReadToEnd();$r.Close();$z.Dispose();$t}
+$id=[Security.Principal.WindowsIdentity]::GetCurrent()
+$admin=([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+$OrigUser=$env:USERNAME;$OrigProfile=$env:USERPROFILE;$OrigDesktop=[Environment]::GetFolderPath('Desktop')
+$Bundle=$bytes;$Standard=$false
+if($admin){Invoke-Expression (ZipText $bytes 'setup.ps1')}
+else{
+ Write-Host 'Mirror needs one Windows permission prompt to install its protection. Click Yes.'
+ $f=Join-Path $env:TEMP ('mirror-'+[guid]::NewGuid().ToString('N')+'.zip')
+ [IO.File]::WriteAllBytes($f,$bytes)
+ function Q($s){$s.Replace("'","''")}
+ $cmd="`$ErrorActionPreference='Stop';`$f='$(Q $f)';`$b=[IO.File]::ReadAllBytes(`$f);Remove-Item `$f -Force;`$s=[Security.Cryptography.SHA256]::Create();if((([BitConverter]::ToString(`$s.ComputeHash(`$b)) -replace '-','').ToLower()) -ne '$want'){Write-Host 'Integrity check failed.';Start-Sleep 20;exit 9};Add-Type -AssemblyName System.IO.Compression;`$m=New-Object IO.MemoryStream(,`$b);`$z=New-Object IO.Compression.ZipArchive(`$m);`$r=New-Object IO.StreamReader(`$z.GetEntry('setup.ps1').Open(),[Text.Encoding]::UTF8);`$t=`$r.ReadToEnd();`$r.Close();`$z.Dispose();`$Bundle=`$b;`$Standard=`$false;`$OrigUser='$(Q $OrigUser)';`$OrigProfile='$(Q $OrigProfile)';`$OrigDesktop='$(Q $OrigDesktop)';Invoke-Expression `$t"
+ $enc=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
+ $started=$true
+ try{Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand',$enc}catch{$started=$false}
+ if(-not $started){
+  Write-Host 'The permission prompt was declined, so I will install the simpler mode that needs no permission.'
+  Remove-Item $f -Force -ErrorAction SilentlyContinue
+  $Standard=$true;$env:MIRROR_NOPAUSE='1'
+  Invoke-Expression (ZipText $bytes 'setup.ps1')
+ }
+}
