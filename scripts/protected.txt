@@ -1,0 +1,25 @@
+# Files an automatic (AI-written) change may never touch. Changing these always needs the owner.
+# Security rules, approvals, sign-in, links, updates and the installer.
+policy.go
+paths.go
+confirm_windows.go
+confirm_other.go
+signin.go
+links.go
+update.go
+update_admin.go
+update_script.go
+admin.go
+admin2.go
+server.go
+config.go
+grants_test.go
+signin_test.go
+update_test.go
+update_vector_test.go
+nowindow_test.go
+nowindow_windows_test.go
+hidden.go
+install/
+scripts/
+.github/
