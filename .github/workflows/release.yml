@@ -34,5 +34,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp dist/install-mirror.ps1 "install-mirror-${GITHUB_REF_NAME}.txt"
-          gh release create "$GITHUB_REF_NAME" dist/mirror-bundle.zip dist/mirror-bundle.zip.sig "install-mirror-${GITHUB_REF_NAME}.txt" \
-            --title "Mirror ${GITHUB_REF_NAME}" --notes "Signed build. Your PC installs it by itself after the daily check."
+          files="dist/mirror-bundle.zip dist/mirror-bundle.zip.sig install-mirror-${GITHUB_REF_NAME}.txt"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $files --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" $files \
+              --title "Mirror ${GITHUB_REF_NAME}" --notes "Signed build. Your PC installs it by itself after the daily check."
+          fi
