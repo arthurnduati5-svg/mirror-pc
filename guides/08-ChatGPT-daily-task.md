@@ -3,7 +3,8 @@
 ChatGPT cannot be set up from outside your account, so you create one scheduled task there, once. After that it runs by itself every night.
 
 ## Before you start (once)
-1. In ChatGPT: Settings, Apps (Plugins): connect **Mirror PC** (already done) and **GitHub**, and give GitHub access to your Mirror repository.
+1. In ChatGPT: Settings, Apps (Plugins): connect **Mirror PC** (already done) and **GitHub**, and give GitHub access to your Mirror repository. Check it on GitHub: Settings, Applications, Installed GitHub Apps, ChatGPT Codex Connector, Configure: the Mirror repository must be in its repository list, or every write fails with HTTP 403 "Resource not accessible by integration". Also turn on "Automatically delete head branches" in the repository settings, because the GitHub connector can create branches but not delete them.
+   Use the full path of your MirrorWork folder in step 1 below (written for Windows user HP).
 2. In the GitHub repository: Settings, Branches, protect `main` so pull requests must pass the **ci** check. The ci check runs the full tests and refuses any change to protected files (security rules, approvals, sign-in, links, updates, the installer).
 3. Put your private update key in the repository secret `MIRROR_UPDATE_KEY` (see `07-Daily-updates.md`).
 
@@ -13,7 +14,7 @@ ChatGPT, **Scheduled**, New task, every day at **03:00** (Nairobi time), and pas
 ```
 You improve the Mirror PC project a little every night. Work carefully; small, tested changes only.
 
-1. Using Mirror PC, start a read-only task on my MirrorWork folder (it is inside my Windows user folder; system_info shows the user folder) and read mirror-review.json. Then end the task.
+1. Using Mirror PC, start a read-only task on the absolute folder C:\Users\HP\MirrorWork (use this path exactly; do not look up or search for the user folder) and read C:\Users\HP\MirrorWork\mirror-review.json. Then end the task.
    It lists how the system was used in the last 24 hours: failures and their generic reasons, slow tools, health problems, update events, and hints.
 2. Choose at most TWO improvements that the review supports: clearer messages to the AI, a faster path, a reliability fix, a clearer dashboard page.
    If the review shows nothing worth changing, change nothing and say so.
