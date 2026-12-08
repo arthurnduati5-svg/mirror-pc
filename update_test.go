@@ -204,6 +204,29 @@ func TestCheckCurrentAndNotSetUp(t *testing.T) {
 	}
 }
 
+func TestInstallWaitsWhileOwnerIsAtThePC(t *testing.T) {
+	_, u, _, _ := newUpd(t, true)
+	var launched []UpdState
+	u.launch = func(st UpdState) error { launched = append(launched, st); return nil }
+	u.Check(context.Background())
+	u.input = func() (time.Duration, bool) { return 2 * time.Minute, true } // typed two minutes ago
+	if _, err := u.Install(false); err == nil || err.Error() != "busy" || len(launched) != 0 {
+		t.Fatalf("an automatic install must wait while the owner is working: %v", err)
+	}
+	u.input = func() (time.Duration, bool) { return 11 * time.Minute, true }
+	if _, err := u.Install(false); err != nil || len(launched) != 1 {
+		t.Fatalf("must install once the PC has been still: %v", err)
+	}
+	// the owner's own button always goes ahead
+	_, u2, _, _ := newUpd(t, true)
+	u2.launch = func(st UpdState) error { launched = append(launched, st); return nil }
+	u2.Check(context.Background())
+	u2.input = func() (time.Duration, bool) { return 0, true }
+	if _, err := u2.Install(true); err != nil || len(launched) != 2 {
+		t.Fatalf("the button must not wait: %v", err)
+	}
+}
+
 func TestInstallRules(t *testing.T) {
 	a, u, _, _ := newUpd(t, true)
 	var launched []UpdState

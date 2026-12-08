@@ -204,12 +204,13 @@ type updater struct {
 	get    func(ctx context.Context, rawURL string, max int64) ([]byte, error) // replaced in tests
 	launch func(st UpdState) error                                             // replaced in tests
 	now    func() time.Time
+	input  func() (time.Duration, bool) // time since the last key or mouse input; replaced in tests
 	busy   bool
 }
 
 func (a *App) updaterRef() *updater {
 	a.updOnce.Do(func() {
-		a.upd = &updater{a: a, get: httpsGet, launch: launchApply, now: time.Now}
+		a.upd = &updater{a: a, get: httpsGet, launch: launchApply, now: time.Now, input: inputIdleFor}
 		a.upd.load()
 	})
 	return a.upd
@@ -397,10 +398,18 @@ func (u *updater) Check(ctx context.Context) UpdState {
 	return st
 }
 
-// idle: no job is open or waiting, so a restart interrupts nobody.
+// quietAfter is how long the keyboard and mouse must have been still before Mirror restarts by itself.
+const quietAfter = 10 * time.Minute
+
+// idle: no job is open or waiting and nobody is at the PC, so a restart interrupts nobody.
 func (u *updater) idle() bool {
 	for _, t := range u.a.store.Tasks() {
 		if t.State == "active" || t.State == "pending" {
+			return false
+		}
+	}
+	if u.input != nil {
+		if d, ok := u.input(); ok && d < quietAfter {
 			return false
 		}
 	}
