@@ -1,5 +1,10 @@
 # Changelog and lessons
 
+## 0.7.3 (8 Dec 2026): updates wait until you stop working
+- **No restart while you work:** the automatic install now also waits until there has been no key press or mouse movement for 10 minutes, on top of waiting for every AI task to finish. The Install now button still goes ahead at once.
+- **The tool list is frozen:** tool names and their parameters are locked by a test (and the snapshot file is on the protected list), so the nightly improvement cannot change what ChatGPT or Claude have cached. No more "Refresh tools".
+- **Nightly job:** runs at 10:00 now, reads the review from the full folder path, and the setup guide lists the GitHub app access it needs.
+
 ## 0.7.2 (8 Dec 2026): first real update, two fixes
 - **Lesson from the first update (0.7.0 to 0.7.1):** the installer ran as the SYSTEM account, where the machine name Windows reports is `WORKGROUP`, so it tried to register the start-up tasks for `WORKGROUP\HP`, which does not exist, and stopped. The installer now tries the sign-in domain, then this PC's name, then the bare user name, and keeps the first one Windows can resolve.
 - **Rollback fixed:** the 2-minute watchdog restarted Mirror while the old files were being copied back, so the copy failed. Rollback now switches the Mirror tasks off first, copies with retries, then switches them on.
