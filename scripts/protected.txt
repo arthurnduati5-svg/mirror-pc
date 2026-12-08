@@ -23,3 +23,7 @@ hidden.go
 install/
 scripts/
 .github/
+update_input_windows.go
+update_input_other.go
+tools_surface_test.go
+tools.golden.json
