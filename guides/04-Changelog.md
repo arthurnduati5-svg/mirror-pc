@@ -1,5 +1,8 @@
 # Changelog and lessons
 
+## 0.7.4 (29 Dec 2026): clearer read-only command guidance
+- The AI now gets concrete safe command examples, is directed to scoped file tools for file inspection, and is told not to retry refused commands with superficial rewrites. This targets the review's 73 failures in 211 `run_readonly_command` calls without changing the tool surface or safety rules.
+
 ## 0.7.3 (8 Dec 2026): updates wait until you stop working
 - **No restart while you work:** the automatic install now also waits until there has been no key press or mouse movement for 10 minutes, on top of waiting for every AI task to finish. The Install now button still goes ahead at once.
 - **The tool list is frozen:** tool names and their parameters are locked by a test (and the snapshot file is on the protected list), so the nightly improvement cannot change what ChatGPT or Claude have cached. No more "Refresh tools".

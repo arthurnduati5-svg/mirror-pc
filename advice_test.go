@@ -29,3 +29,16 @@ func TestRefusalReachesTheAI(t *testing.T) {
 		t.Fatalf("read-only refusal must say what to do: %v", err)
 	}
 }
+
+
+func TestReadOnlyCommandDescriptionGuidesSafeAlternatives(t *testing.T) {
+	tool := findTool("run_readonly_command")
+	if tool == nil {
+		t.Fatal("run_readonly_command tool is missing")
+	}
+	for _, want := range []string{"clearly read-only", "Get-Content", "git status", "read_file", "search_files", "do not retry", "owner approval"} {
+		if !strings.Contains(strings.ToLower(tool.Desc), strings.ToLower(want)) {
+			t.Errorf("read-only command guidance must include %q: %s", want, tool.Desc)
+		}
+	}
+}

@@ -156,7 +156,7 @@ func toolList() []Tool {
 			Fn: func(a *App, args map[string]any, _ string) (any, error) { return runCommand(a, args, false) },
 		},
 		{
-			Name: "run_readonly_command", Desc: "Run a READ-ONLY PowerShell command (Get-*, dir, git status, Select-String…). Refuses anything that could change the PC.",
+			Name: "run_readonly_command", Desc: "Run only clearly read-only PowerShell commands. Examples: Get-ChildItem/dir, Get-Content, Select-String, git status, git diff, and read-only inspection commands. For scoped files, prefer list_dir, read_file or search_files; they avoid PowerShell command-policy refusals. Do not use scripts, aliases, redirects, pipelines with possible writes, or commands whose side effects are unclear. If refused, do not retry a reworded command: use the scoped file tools, or start a write task and use run_powershell only when a change is genuinely required (owner approval may be needed).",
 			Props:    map[string]any{"task_id": taskID, "command": sp("Read-only PowerShell command"), "cwd": sp("Working folder (default: first task folder)"), "timeout_seconds": ip("Total allowed run time, default 600")},
 			Required: []string{"task_id", "command"}, ReadOnly: true,
 			Fn: func(a *App, args map[string]any, _ string) (any, error) { return runCommand(a, args, true) },
